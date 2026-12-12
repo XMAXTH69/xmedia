@@ -127,16 +127,13 @@ function playYT(u) {
             if (P.pause === '1') e.target.pauseVideo(); else e.target.playVideo();
             if (P.radio === '1') showCard(P.title || 'Radio');
             msg('YouTube ready - starting at ' + Math.floor(t) + ' s', 3000);
-            setTimeout(function () {
-              var st = e.target.getPlayerState();
-              if (P.pause !== '1' && st !== 1 && st !== 3) {
-                e.target.mute(); e.target.playVideo();
-                msg('Autoplay with sound was blocked (state ' + st + ') - playing muted. Click the screen for sound.', 12000);
-                document.addEventListener('click', function () { e.target.unMute(); e.target.setVolume(vol()); e.target.playVideo(); }, { once: true });
-              }
-            }, 4000);
+            /* never mute: YouTube reports 'unstarted' (-1) while an ad plays, so a state check cannot tell 'ad' from 'autoplay blocked'.
+               Sansar's browser allows autoplay with sound; if nothing runs after 15 s we only ask again (still with sound). */
+            setTimeout(function () { if (P.pause !== '1' && e.target.getPlayerState() === -1) e.target.playVideo(); }, 15000);
           },
           onStateChange: function (e) {
+            /* sound guard: whenever the real video plays (also right after an ad), make sure it is not muted and has our volume */
+            if (e.data === YT.PlayerState.PLAYING && vol() > 0) { if (e.target.isMuted()) e.target.unMute(); e.target.setVolume(vol()); }
             if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
           },
           onError: function (e) { msg('YouTube error ' + e.data + (e.data === 101 || e.data === 150 || e.data === 153 ? ' - this video cannot play outside YouTube' : e.data === 2 ? ' - bad video id' : ''), 15000); }
