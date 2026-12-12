@@ -61,7 +61,7 @@
   <h2>Setup in 5 steps</h2>
   <ol>
     <li>Drag the <b>XMedia</b> script onto any object in your scene (an invisible box is fine).</li>
-    <li>Open <b>Scene Settings &gt; Media</b> and point the main media at your screen. Using a second screen? Set that screen material's <b>Media Channel</b> to a number (2-4) and type the same number into the script setting <b>Media screen channel</b>.</li>
+    <li>Open <b>Scene Settings &gt; Media</b> and point the main media at your screen. Using a second screen? Set that screen material's <b>Media Channel</b> to a number (2-4) and type the same number into the script setting <b>Media channel</b>.</li>
     <li><b>Sound:</b> select the screen, add an <b>Audio Emitter</b>, set its source to <b>Stream</b> and its channel to the same media channel as the screen. Shape <b>Sphere</b>, about 30 m. Without this emitter the picture plays but there is no sound.</li>
     <li>Type the Sansar usernames of your helpers into <b>Moderators</b>, separated by commas. You, the world owner, are always a moderator.</li>
     <li>Save, build and enter your world. Type <span class="cmd">/xm https://...</span> in chat. Done.</li>
@@ -99,7 +99,7 @@
   <table>
     <tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
     <tr><td>Player page</td><td>The web page that plays the media. Leave it unless you host your own copy.</td><td>XMedia player</td></tr>
-    <tr><td>Media screen channel</td><td>0 = the scene's main media. 2-4 = a screen with that Media Channel number.</td><td>0</td></tr>
+    <tr><td>Media channel</td><td>1 = Media (the scene's main media). 2-4 = Media 2-4, a screen with that Media Channel number. The Audio Emitter uses the same channel.</td><td>1</td></tr>
     <tr><td>Start link</td><td>Plays on channel 1 when the world starts, e.g. a radio stream. Empty = waits for /xm.</td><td>empty</td></tr>
     <tr><td>Start link loops</td><td>The start link repeats when it ends.</td><td>on</td></tr>
     <tr><td>Moderators</td><td>Usernames separated by commas.</td><td>empty</td></tr>
@@ -142,13 +142,13 @@
   <h3>I see the video but hear nothing.</h3>
   <p>The screen needs an Audio Emitter with source <b>Stream</b> on the same media channel (setup step 3). Also check your own volume: <span class="cmd">/xm vol 80</span>.</p>
   <h3>The screen stays black.</h3>
-  <p>Check Scene Settings &gt; Media points at your screen, or that <b>Media screen channel</b> matches the screen's Media Channel number. The link must start with https://.</p>
+  <p>Check Scene Settings &gt; Media points at your screen, or that <b>Media channel</b> matches the screen's Media Channel number. The link must start with https://.</p>
   <h3>A YouTube video says it can't be played.</h3>
   <p>Its owner turned off embedding. Pick another upload of the same video.</p>
   <h3>Will there be ads?</h3>
   <p>YouTube and Twitch can show their own ads inside their player; XMedia cannot remove them. Video files, music files and radio streams play with no ads.</p>
   <h3>Can different screens show different things?</h3>
-  <p>Yes: put one XMedia script per screen, each with its own <b>Media screen channel</b> and its own channel numbers.</p>
+  <p>Yes: put one XMedia script per screen, each with its own <b>Media channel</b> and its own channel numbers.</p>
 </section>
 
 <section id="changes">
