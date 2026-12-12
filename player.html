@@ -145,7 +145,8 @@ function playYT(u) {
         onError: function (e) {
           var c = e.data;
           dbg('yterror', c);
-          if (c === 5 && tries < 3) { tries++; msg('YouTube player error 5 - restarting (' + tries + '/3)', 4000); setTimeout(build, 1500); return; }
+          /* no auto-restart (owner 13 Dec: every restart = a new ad). Error 5 ~30 s in happens in Sansar's browser even without ads; same video plays in Chrome. */
+          if (c === 5) { showCard('YouTube stopped this video in Sansar\'s browser (error 5). Try another link, a Twitch stream or a video file.', true); return; }
           msg('YouTube error ' + c + (c === 101 || c === 150 || c === 153 ? ' - this video cannot play outside YouTube' : c === 2 ? ' - bad video id' :
               c === 5 ? ' - the player keeps failing in this browser' : ''), 20000);
         }
