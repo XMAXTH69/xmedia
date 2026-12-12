@@ -108,6 +108,14 @@ function ytId(u) {
 }
 function playYT(u) {
   var id = ytId(u); if (!id) { msg('Not a YouTube video link'); return; }
+  /* Sansar's documented way (docs.sansar.com 'Formatting a YouTube embed URL for media surfaces'): the screen opens the YouTube embed page itself.
+     A YouTube player inside our own frame failed in Sansar's browser (YouTube error 5, Dec 2026). We hand over at the synced position. */
+  if (!/[?&]frame=1/.test(location.search)) {
+    if (P.pause === '1') { showCard('Paused at ' + Math.floor(nowPos() / 60) + ':' + ('0' + Math.floor(nowPos() % 60)).slice(-2), true); return; }
+    var go = 'https://www.youtube.com/embed/' + id + '?autoplay=1&controls=0&rel=0&playsinline=1&start=' + Math.floor(nowPos() + 1) +
+             (P.loop === '1' ? '&loop=1&playlist=' + id : '') + (vol() === 0 ? '&mute=1' : '');
+    location.replace(go); return;
+  }
   /* own iframe on youtube.com/embed with the permissions YouTube needs (autoplay, encrypted-media); the API then attaches to it */
   var f = document.createElement('iframe'); f.id = 'yt';
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
