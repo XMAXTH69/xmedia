@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XMedia - media player for Sansar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg: #0a0f1a; --panel: #121a2b; --line: #22304d; --text: #e6edf9; --dim: #9fb0cf; --accent: #7fd0ff; --gold: #ffcf6b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", Arial, sans-serif; }
+  header { padding: 56px 24px 36px; text-align: center; background: radial-gradient(circle at 50% 0%, #1b3a6b 0%, var(--bg) 70%); }
+  header h1 { margin: 0; font-size: 56px; letter-spacing: .08em; color: var(--accent); text-shadow: 0 0 28px #2a8cff; }
+  header p { margin: 8px 0 0; color: var(--dim); font-size: 18px; }
+  .ver { display: inline-block; margin-top: 14px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 20px; color: var(--gold); font-size: 14px; }
+  nav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px; background: rgba(10,15,26,.95); border-bottom: 1px solid var(--line); }
+  nav a { color: var(--dim); text-decoration: none; padding: 4px 10px; border-radius: 6px; }
+  nav a:hover { color: var(--text); background: var(--panel); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  section { margin: 28px 0; padding: 22px 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  h2 { margin: 0 0 12px; color: var(--accent); font-size: 24px; }
+  h3 { margin: 18px 0 6px; color: var(--gold); font-size: 17px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; font-size: 14px; }
+  code, .cmd { font-family: Consolas, monospace; color: var(--gold); background: #0b1220; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  ol li, ul li { margin: 4px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .tile { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #0e1626; }
+  .tile b { color: var(--accent); }
+  .note { color: var(--dim); font-size: 14px; }
+  footer { text-align: center; color: var(--dim); font-size: 14px; padding: 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>XMEDIA</h1>
+  <p>Watch videos, streams and radio together in your Sansar world</p>
+  <span class="ver">Version 1.0 · December 2026 · by xmaxth69</span>
+</header>
+<nav>
+  <a href="#features">Features</a><a href="#setup">Setup</a><a href="#commands">Commands</a><a href="#settings">Settings</a>
+  <a href="#sync">Sync</a><a href="#events">Events</a><a href="#faq">Questions</a><a href="#changes">Changes</a>
+</nav>
+<main>
+
+<section id="features">
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="tile"><b>Plays almost anything</b><br>YouTube, Twitch (live and videos), Vimeo, SoundCloud, video files (.mp4 .webm), music files (.mp3 .ogg) and live streams (.m3u8).</div>
+    <div class="tile"><b>Everyone in sync</b><br>People who arrive late see the video at the same moment as everyone else, not from the start.</div>
+    <div class="tile"><b>Channels</b><br>Up to 9 channels. People switch with one command and each channel plays its own thing.</div>
+    <div class="tile"><b>Moderators + lock</b><br>Lock a channel so only you and your moderators can change what plays.</div>
+    <div class="tile"><b>Your own volume</b><br>Every visitor sets their own volume without changing it for anyone else.</div>
+    <div class="tile"><b>Radio mode</b><br>Sound only, with a calm animated card on the screen.</div>
+    <div class="tile"><b>Pause, seek, loop</b><br>Pause and continue, jump to any minute, repeat a video forever.</div>
+    <div class="tile"><b>Works with your scripts</b><br>Turn it on or put it on standby from buttons and triggers, for everyone or one person.</div>
+  </div>
+</section>
+
+<section id="setup">
+  <h2>Setup in 4 steps</h2>
+  <ol>
+    <li>Drag the <b>XMedia</b> script onto any object in your scene (an invisible box is fine).</li>
+    <li>Open <b>Scene Settings &gt; Media</b> and point the main media at your screen. Using a second screen? Set that screen material's <b>Media Channel</b> to a number (2-8) and type the same number into the script setting <b>Media screen channel</b>.</li>
+    <li>Type the Sansar usernames of your helpers into <b>Moderators</b>, separated by commas. You, the world owner, are always a moderator.</li>
+    <li>Save, build and enter your world. Type <span class="cmd">/xm https://...</span> in chat. Done.</li>
+  </ol>
+  <p class="note">The first time you enter, XMedia sends you these steps in chat. Turn <b>Show setup help</b> off when everything works.</p>
+</section>
+
+<section id="commands">
+  <h2>Chat commands</h2>
+  <p class="note">Lines that start with / are only seen by XMedia, not by other people.</p>
+  <h3>Everyone</h3>
+  <table>
+    <tr><th>Type</th><th>What happens</th></tr>
+    <tr><td><span class="cmd">/xm &lt;link&gt;</span></td><td>Plays the link for everyone on your channel.</td></tr>
+    <tr><td><span class="cmd">/xm radio &lt;link&gt;</span></td><td>Sound only, the screen shows a radio card.</td></tr>
+    <tr><td><span class="cmd">/xm stop</span></td><td>Stops your channel.</td></tr>
+    <tr><td><span class="cmd">/xm pause</span> · <span class="cmd">/xm play</span></td><td>Pauses / continues where it stopped.</td></tr>
+    <tr><td><span class="cmd">/xm seek 1:30</span></td><td>Jumps to 1 minute 30 (also <span class="cmd">/xm seek 90</span> or <span class="cmd">/xm seek 1:02:03</span>).</td></tr>
+    <tr><td><span class="cmd">/xm loop</span></td><td>Repeat on / off.</td></tr>
+    <tr><td><span class="cmd">/xm vol 50</span></td><td>Your own volume, 0-100. Only you hear the change.</td></tr>
+    <tr><td><span class="cmd">/xm ch 2</span></td><td>Switch to channel 2.</td></tr>
+    <tr><td><span class="cmd">/xm off</span> · <span class="cmd">/xm on</span></td><td>Turn the screen off / on just for you.</td></tr>
+    <tr><td><span class="cmd">/xm help</span></td><td>Shows all commands in chat.</td></tr>
+  </table>
+  <h3>Moderators</h3>
+  <table>
+    <tr><th>Type</th><th>What happens</th></tr>
+    <tr><td><span class="cmd">/xm lock</span></td><td>Locks your channel (only moderators can change it). Type it again to unlock.</td></tr>
+  </table>
+</section>
+
+<section id="settings">
+  <h2>Script settings</h2>
+  <p class="note">Every setting also explains itself when you hover over it in the editor.</p>
+  <table>
+    <tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
+    <tr><td>Player page</td><td>The web page that plays the media. Leave it unless you host your own copy.</td><td>XMedia player</td></tr>
+    <tr><td>Media screen channel</td><td>0 = the scene's main media. 2-8 = a screen with that Media Channel number.</td><td>0</td></tr>
+    <tr><td>Start link</td><td>Plays on channel 1 when the world starts, e.g. a radio stream. Empty = waits for /xm.</td><td>empty</td></tr>
+    <tr><td>Start link loops</td><td>The start link repeats when it ends.</td><td>on</td></tr>
+    <tr><td>Moderators</td><td>Usernames separated by commas.</td><td>empty</td></tr>
+    <tr><td>Locked at start</td><td>Only moderators can play until someone unlocks.</td><td>off</td></tr>
+    <tr><td>Channels</td><td>How many channels (1-9). 1 = everyone always sees the same.</td><td>3</td></tr>
+    <tr><td>Default volume</td><td>Starting volume for new visitors (0-100).</td><td>80</td></tr>
+    <tr><td>Page width / height px</td><td>Size of the player page. 1920 x 1080 fits a 16:9 screen.</td><td>1920 x 1080</td></tr>
+    <tr><td>Join delay s</td><td>Seconds after someone arrives before their screen is sent.</td><td>3</td></tr>
+    <tr><td>Starts on</td><td>Off = starts on standby and waits for the turn-on event.</td><td>on</td></tr>
+    <tr><td>Event names (4)</td><td>Names of the events that turn XMedia on / standby (see Events).</td><td>xm_on, xm_off, xm_on_me, xm_off_me</td></tr>
+    <tr><td>Show setup help</td><td>Sends the setup steps to the world owner on arrival.</td><td>on</td></tr>
+  </table>
+</section>
+
+<section id="sync">
+  <h2>How late arrivals stay in sync</h2>
+  <p>XMedia remembers the moment each channel started playing. When someone arrives, it works out how far the video has got and sends them the link together with that position. Their screen jumps straight there, and even adds the second or two it needed to load.</p>
+  <ul>
+    <li><b>Paused?</b> New arrivals join paused at the same frame.</li>
+    <li><b>Looping?</b> They land at the right spot of the current loop.</li>
+    <li><b>Live streams</b> (Twitch, radio) are live for everyone anyway.</li>
+  </ul>
+  <p class="note">Everyone is within about 1-2 seconds of each other. Each computer loads videos at its own speed, so frame-perfect sync is not possible in Sansar.</p>
+</section>
+
+<section id="events">
+  <h2>Events for other scripts</h2>
+  <p>Send these script event names from buttons, trigger volumes or your own scripts. The names can be changed in the settings.</p>
+  <table>
+    <tr><th>Event</th><th>What happens</th></tr>
+    <tr><td><span class="cmd">xm_on</span></td><td>XMedia on for everyone.</td></tr>
+    <tr><td><span class="cmd">xm_off</span></td><td>Standby for everyone (blank screen) - lets another media script use the screen.</td></tr>
+    <tr><td><span class="cmd">xm_on_me</span></td><td>On for the person who triggered it (simple-script events carry the person).</td></tr>
+    <tr><td><span class="cmd">xm_off_me</span></td><td>Standby for the person who triggered it.</td></tr>
+  </table>
+</section>
+
+<section id="faq">
+  <h2>Questions</h2>
+  <h3>The screen stays black.</h3>
+  <p>Check Scene Settings &gt; Media points at your screen, or that <b>Media screen channel</b> matches the screen's Media Channel number. The link must start with https://.</p>
+  <h3>A YouTube video says it can't be played.</h3>
+  <p>Its owner turned off embedding. Pick another upload of the same video.</p>
+  <h3>Will there be ads?</h3>
+  <p>YouTube and Twitch can show their own ads inside their player; XMedia cannot remove them. Video files, music files and radio streams play with no ads.</p>
+  <h3>Can different screens show different things?</h3>
+  <p>Yes: put one XMedia script per screen, each with its own <b>Media screen channel</b> and its own channel numbers.</p>
+</section>
+
+<section id="changes">
+  <h2>Changes</h2>
+  <ul><li><b>1.0</b> (December 2026) - first release: all sources above, channels, lock + moderators, late-arrival sync, pause / seek / loop, personal volume, radio mode, on / standby events.</li></ul>
+</section>
+
+</main>
+<footer>XMedia for Sansar · questions: xmaxth69 in Sansar</footer>
+</body>
+</html>

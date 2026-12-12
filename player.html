@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XMedia player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #05070c; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; }
+  #stage, #stage iframe, #stage video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  #stage video { object-fit: contain; }
+  #card { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+          background: radial-gradient(circle at 50% 40%, #16325c 0%, #05070c 70%); text-align: center; }
+  #card .logo { font-size: 9vh; font-weight: 800; letter-spacing: .08em; color: #7fd0ff; text-shadow: 0 0 30px #2a8cff; }
+  #card .line { margin-top: 2vh; font-size: 3.4vh; opacity: .9; max-width: 80vw; word-break: break-word; }
+  #card .bars { margin-top: 4vh; display: flex; gap: 1vh; height: 8vh; align-items: flex-end; }
+  #card .bars i { width: 1.6vh; background: #7fd0ff; border-radius: .4vh; animation: b 1s infinite ease-in-out; }
+  #card .bars i:nth-child(2) { animation-delay: .15s } #card .bars i:nth-child(3) { animation-delay: .3s }
+  #card .bars i:nth-child(4) { animation-delay: .45s } #card .bars i:nth-child(5) { animation-delay: .6s }
+  @keyframes b { 0%, 100% { height: 20% } 50% { height: 100% } }
+  #card.still .bars { display: none; }
+  #msg { position: absolute; left: 2vh; bottom: 2vh; padding: .8vh 1.6vh; border-radius: .8vh; background: rgba(0,0,0,.65);
+         font-size: 2.4vh; display: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="card"><div class="logo">XMEDIA</div><div class="line" id="cardline"></div><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="msg"></div>
+<script>
+/*
+  XMedia player page (12 Dec 2026). Everything comes in the URL hash, written by the XMedia Sansar script:
+    #src=<url-encoded link>&t=<seconds into the media when the script sent it>&loop=1&vol=0..100&radio=1&pause=1&title=<text>
+    #off            standby (blank card)
+  LATE-JOINER SYNC: t is the position at send time; this page adds the time it spent loading, so a joiner lands where everyone is.
+  Loop: once the length is known, the position wraps (t % length).
+*/
+var T0 = performance.now();
+var P = {};
+var stage = document.getElementById('stage');
+var card = document.getElementById('card');
+var cardline = document.getElementById('cardline');
+var msgEl = document.getElementById('msg');
+var current = null;
+
+function readHash() {
+  var h = location.hash.replace(/^#/, ''), o = {};
+  if (!h) return o;
+  h.split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i < 0) { o[decodeURIComponent(kv)] = '1'; return; }
+    o[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return o;
+}
+
+function msg(s, ms) {
+  msgEl.textContent = s; msgEl.style.display = 'block';
+  clearTimeout(msg.t); msg.t = setTimeout(function () { msgEl.style.display = 'none'; }, ms || 4000);
+}
+
+function showCard(line, still) {
+  cardline.textContent = line || '';
+  card.className = still ? 'still' : '';
+  card.style.display = 'flex';
+}
+
+function hideCard() { card.style.display = 'none'; }
+
+function loadScript(src, cb) {
+  if (document.querySelector('script[src="' + src + '"]')) { cb(); return; }
+  var s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = function () { msg('Could not load ' + src); };
+  document.head.appendChild(s);
+}
+
+/* position now = position at send + seconds this page has been loading; wrapped when looping */
+function nowPos(len) {
+  var t = (parseFloat(P.t) || 0) + (performance.now() - T0) / 1000;
+  if (P.pause === '1') t = parseFloat(P.t) || 0;
+  if (len && len > 0) {
+    if (P.loop === '1') t = t % len;
+    else if (t >= len) return -1;
+  }
+  return Math.max(0, t);
+}
+
+function vol() { var v = parseInt(P.vol, 10); return isNaN(v) ? 80 : Math.max(0, Math.min(100, v)); }
+
+function clear() {
+  if (current && current.destroy) { try { current.destroy(); } catch (e) {} }
+  current = null; stage.innerHTML = ''; hideCard();
+}
+
+function kind(u) {
+  var l = u.toLowerCase();
+  if (/youtube\.com|youtu\.be/.test(l)) return 'yt';
+  if (/twitch\.tv/.test(l)) return 'twitch';
+  if (/vimeo\.com/.test(l)) return 'vimeo';
+  if (/soundcloud\.com/.test(l)) return 'sc';
+  if (/\.m3u8(\?|$)/.test(l)) return 'hls';
+  if (/\.(mp4|m4v|webm|ogv|mov)(\?|$)/.test(l)) return 'video';
+  if (/\.(mp3|ogg|wav|aac|m4a|flac)(\?|$)/.test(l)) return 'audio';
+  return 'web';
+}
+
+/* ---------- YouTube ---------- */
+function ytId(u) {
+  var m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null;
+}
+function playYT(u) {
+  var id = ytId(u); if (!id) { msg('Not a YouTube video link'); return; }
+  var div = document.createElement('div'); div.id = 'yt'; stage.appendChild(div);
+  loadScript('https://www.youtube.com/iframe_api', function () {
+    var go = function () {
+      var p = new YT.Player('yt', {
+        videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, start: Math.floor(nowPos()) },
+        events: {
+          onReady: function (e) {
+            e.target.setVolume(vol());
+            var len = e.target.getDuration(), t = nowPos(len);
+            if (t < 0) { showCard('Finished', true); e.target.stopVideo(); return; }
+            e.target.seekTo(t, true);
+            if (P.pause === '1') e.target.pauseVideo(); else e.target.playVideo();
+            if (P.radio === '1') showCard(P.title || 'Radio');
+          },
+          onStateChange: function (e) {
+            if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
+          },
+          onError: function () { msg('YouTube refused this video (embedding off or private)', 8000); }
+        }
+      });
+      current = { destroy: function () { p.destroy(); } };
+    };
+    if (window.YT && YT.Player) go(); else window.onYouTubeIframeAPIReady = go;
+  });
+}
+
+/* ---------- Twitch ---------- */
+function playTwitch(u) {
+  var host = location.hostname || 'xmaxth69.github.io';
+  var mv = u.match(/videos\/(\d+)/), mc = u.match(/twitch\.tv\/([A-Za-z0-9_]+)/);
+  var src = 'https://player.twitch.tv/?parent=' + host + '&autoplay=true&muted=false';
+  if (mv) src += '&video=v' + mv[1] + '&time=' + Math.floor(nowPos()) + 's';
+  else if (mc) src += '&channel=' + mc[1];
+  else { msg('Not a Twitch channel or video link'); return; }
+  var f = document.createElement('iframe'); f.src = src; f.allow = 'autoplay; fullscreen'; stage.appendChild(f);
+  if (P.radio === '1') showCard(P.title || 'Radio');
+}
+
+/* ---------- Vimeo ---------- */
+function playVimeo(u) {
+  var m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); if (!m) { msg('Not a Vimeo video link'); return; }
+  var f = document.createElement('iframe');
+  f.src = 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1&controls=0&loop=' + (P.loop === '1' ? 1 : 0);
+  f.allow = 'autoplay; fullscreen'; stage.appendChild(f);
+  loadScript('https://player.vimeo.com/api/player.js', function () {
+    var p = new Vimeo.Player(f);
+    p.setVolume(vol() / 100);
+    p.getDuration().then(function (len) {
+      var t = nowPos(len); if (t < 0) { showCard('Finished', true); return; }
+      p.setCurrentTime(t); if (P.pause === '1') p.pause(); else p.play();
+    });
+    current = { destroy: function () { p.destroy(); } };
+  });
+  if (P.radio === '1') showCard(P.title || 'Radio');
+}
+
+/* ---------- SoundCloud ---------- */
+function playSC(u) {
+  var f = document.createElement('iframe');
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&auto_play=true&visual=true&hide_related=true&show_comments=false';
+  f.allow = 'autoplay'; stage.appendChild(f);
+  loadScript('https://w.soundcloud.com/player/api.js', function () {
+    var w = SC.Widget(f);
+    w.bind(SC.Widget.Events.READY, function () {
+      w.setVolume(vol());
+      w.getDuration(function (ms) {
+        var t = nowPos(ms / 1000); if (t < 0) { showCard('Finished', true); return; }
+        w.seekTo(t * 1000); if (P.pause === '1') w.pause(); else w.play();
+      });
+    });
+    w.bind(SC.Widget.Events.FINISH, function () { if (P.loop === '1') { w.seekTo(0); w.play(); } });
+  });
+}
+
+/* ---------- direct files + HLS streams ---------- */
+function playFile(u, audioOnly, hls) {
+  var v = document.createElement(audioOnly ? 'audio' : 'video');
+  v.autoplay = true; v.playsInline = true; v.loop = P.loop === '1'; v.volume = vol() / 100;
+  if (!audioOnly) stage.appendChild(v); else document.body.appendChild(v);
+  var start = function () {
+    var len = isFinite(v.duration) ? v.duration : 0, t = nowPos(len);
+    if (t < 0) { showCard('Finished', true); return; }
+    if (len) v.currentTime = t;
+    if (P.pause === '1') v.pause(); else v.play().catch(function () { msg('Click the screen to start the sound'); });
+  };
+  v.addEventListener('loadedmetadata', start, { once: true });
+  v.addEventListener('error', function () { msg('Could not play this file', 8000); });
+  if (hls && !v.canPlayType('application/vnd.apple.mpegurl')) {
+    loadScript('https://cdn.jsdelivr.net/npm/hls.js@1', function () {
+      if (window.Hls && Hls.isSupported()) { var h = new Hls(); h.loadSource(u); h.attachMedia(v); current = { destroy: function () { h.destroy(); v.remove(); } }; }
+      else msg('This stream type is not supported here');
+    });
+  } else { v.src = u; current = { destroy: function () { v.pause(); v.remove(); } }; }
+  if (audioOnly || P.radio === '1') showCard(P.title || 'Radio');
+}
+
+/* ---------- web pages ---------- */
+function playWeb(u) {
+  var f = document.createElement('iframe'); f.src = u; f.allow = 'autoplay; fullscreen'; stage.appendChild(f);
+}
+
+function run() {
+  T0 = performance.now();
+  P = readHash();
+  clear();
+  if (P.off !== undefined || !P.src) { showCard(P.off !== undefined ? 'Standby' : 'Type /xm <link> in chat to play', true); return; }
+  var u = P.src;
+  if (!/^https:\/\//i.test(u)) { showCard('Only https:// links can play', true); return; }
+  switch (kind(u)) {
+    case 'yt': playYT(u); break;
+    case 'twitch': playTwitch(u); break;
+    case 'vimeo': playVimeo(u); break;
+    case 'sc': playSC(u); break;
+    case 'hls': playFile(u, false, true); break;
+    case 'video': playFile(u, false, false); break;
+    case 'audio': playFile(u, true, false); break;
+    default: playWeb(u);
+  }
+}
+
+window.addEventListener('hashchange', run);
+run();
+</script>
+</body>
+</html>
