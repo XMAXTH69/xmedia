@@ -109,6 +109,7 @@ function ytId(u) {
 function playYT(u) {
   var id = ytId(u); if (!id) { msg('Not a YouTube video link'); return; }
   var div = document.createElement('div'); div.id = 'yt'; stage.appendChild(div);
+  msg('Loading YouTube...', 6000);
   loadScript('https://www.youtube.com/iframe_api', function () {
     var go = function () {
       var p = new YT.Player('yt', {
@@ -122,11 +123,20 @@ function playYT(u) {
             e.target.seekTo(t, true);
             if (P.pause === '1') e.target.pauseVideo(); else e.target.playVideo();
             if (P.radio === '1') showCard(P.title || 'Radio');
+            msg('YouTube ready - starting at ' + Math.floor(t) + ' s', 3000);
+            setTimeout(function () {
+              var st = e.target.getPlayerState();
+              if (P.pause !== '1' && st !== 1 && st !== 3) {
+                e.target.mute(); e.target.playVideo();
+                msg('Autoplay with sound was blocked (state ' + st + ') - playing muted. Click the screen for sound.', 12000);
+                document.addEventListener('click', function () { e.target.unMute(); e.target.setVolume(vol()); e.target.playVideo(); }, { once: true });
+              }
+            }, 4000);
           },
           onStateChange: function (e) {
             if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
           },
-          onError: function () { msg('YouTube refused this video (embedding off or private)', 8000); }
+          onError: function (e) { msg('YouTube error ' + e.data + (e.data === 101 || e.data === 150 || e.data === 153 ? ' - this video cannot play outside YouTube' : e.data === 2 ? ' - bad video id' : ''), 15000); }
         }
       });
       current = { destroy: function () { p.destroy(); } };
