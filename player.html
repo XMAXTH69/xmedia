@@ -108,48 +108,45 @@ function ytId(u) {
 }
 function playYT(u) {
   var id = ytId(u); if (!id) { msg('Not a YouTube video link'); return; }
-  /* Sansar's documented way (docs.sansar.com 'Formatting a YouTube embed URL for media surfaces'): the screen opens the YouTube embed page itself.
-     A YouTube player inside our own frame failed in Sansar's browser (YouTube error 5, Dec 2026). We hand over at the synced position. */
-  if (!/[?&]frame=1/.test(location.search)) {
-    if (P.pause === '1') { showCard('Paused at ' + Math.floor(nowPos() / 60) + ':' + ('0' + Math.floor(nowPos() % 60)).slice(-2), true); return; }
-    var go = 'https://www.youtube.com/embed/' + id + '?autoplay=1&controls=0&rel=0&playsinline=1&start=' + Math.floor(nowPos() + 1) +
-             (P.loop === '1' ? '&loop=1&playlist=' + id : '') + (vol() === 0 ? '&mute=1' : '');
-    location.replace(go); return;
+  /* 13 Dec 2026 in Sansar: the API-made player (youtube-nocookie host) showed the picture; the redirect to the official embed page and an own
+     youtube.com iframe stayed black / error 5. Error 5 (HTML5 player error) came ~30 s in, when the ad started -> on error 5 the player is
+     rebuilt at the synced position (max 3 times). This only recovers a broken player; ads are never hidden or muted. */
+  var tries = 0, p = null;
+  function build() {
+    if (p) { try { p.destroy(); } catch (e) {} p = null; }
+    stage.innerHTML = '';
+    var div = document.createElement('div'); div.id = 'yt'; stage.appendChild(div);
+    p = new YT.Player('yt', {
+      videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+      playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, start: Math.floor(nowPos()) },
+      events: {
+        onReady: function (e) {
+          e.target.setVolume(vol());
+          var len = e.target.getDuration(), t = nowPos(len);
+          if (t < 0) { showCard('Finished', true); e.target.stopVideo(); return; }
+          if (t > 2) e.target.seekTo(t, true);
+          if (P.pause === '1') e.target.pauseVideo(); else e.target.playVideo();
+          if (P.radio === '1') showCard(P.title || 'Radio');
+          msg((tries ? 'YouTube restarted (' + tries + ') at ' : 'YouTube ready - starting at ') + Math.floor(t) + ' s', 3000);
+          setTimeout(function () { if (P.pause !== '1' && e.target.getPlayerState && e.target.getPlayerState() === -1) e.target.playVideo(); }, 15000);
+        },
+        onStateChange: function (e) {
+          if (e.data === YT.PlayerState.PLAYING && vol() > 0) { if (e.target.isMuted()) e.target.unMute(); e.target.setVolume(vol()); }
+          if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
+        },
+        onError: function (e) {
+          var c = e.data;
+          if (c === 5 && tries < 3) { tries++; msg('YouTube player error 5 - restarting (' + tries + '/3)', 4000); setTimeout(build, 1500); return; }
+          msg('YouTube error ' + c + (c === 101 || c === 150 || c === 153 ? ' - this video cannot play outside YouTube' : c === 2 ? ' - bad video id' :
+              c === 5 ? ' - the player keeps failing in this browser' : ''), 20000);
+        }
+      }
+    });
+    current = { destroy: function () { try { p.destroy(); } catch (e) {} } };
   }
-  /* own iframe on youtube.com/embed with the permissions YouTube needs (autoplay, encrypted-media); the API then attaches to it */
-  var f = document.createElement('iframe'); f.id = 'yt';
-  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-  f.src = 'https://www.youtube.com/embed/' + id + '?enablejsapi=1&autoplay=1&controls=0&rel=0&playsinline=1&start=' + Math.floor(nowPos()) +
-          '&origin=' + encodeURIComponent(location.origin);
-  stage.appendChild(f);
   msg('Loading YouTube...', 6000);
   loadScript('https://www.youtube.com/iframe_api', function () {
-    var go = function () {
-      var p = new YT.Player('yt', {
-        events: {
-          onReady: function (e) {
-            e.target.setVolume(vol());
-            var len = e.target.getDuration(), t = nowPos(len);
-            if (t < 0) { showCard('Finished', true); e.target.stopVideo(); return; }
-            e.target.seekTo(t, true);
-            if (P.pause === '1') e.target.pauseVideo(); else e.target.playVideo();
-            if (P.radio === '1') showCard(P.title || 'Radio');
-            msg('YouTube ready - starting at ' + Math.floor(t) + ' s', 3000);
-            /* never mute: YouTube reports 'unstarted' (-1) while an ad plays, so a state check cannot tell 'ad' from 'autoplay blocked'.
-               Sansar's browser allows autoplay with sound; if nothing runs after 15 s we only ask again (still with sound). */
-            setTimeout(function () { if (P.pause !== '1' && e.target.getPlayerState() === -1) e.target.playVideo(); }, 15000);
-          },
-          onStateChange: function (e) {
-            /* sound guard: whenever the real video plays (also right after an ad), make sure it is not muted and has our volume */
-            if (e.data === YT.PlayerState.PLAYING && vol() > 0) { if (e.target.isMuted()) e.target.unMute(); e.target.setVolume(vol()); }
-            if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
-          },
-          onError: function (e) { msg('YouTube error ' + e.data + (e.data === 101 || e.data === 150 || e.data === 153 ? ' - this video cannot play outside YouTube' : e.data === 2 ? ' - bad video id' : ''), 15000); }
-        }
-      });
-      current = { destroy: function () { p.destroy(); } };
-    };
-    if (window.YT && YT.Player) go(); else window.onYouTubeIframeAPIReady = go;
+    if (window.YT && YT.Player) build(); else window.onYouTubeIframeAPIReady = build;
   });
 }
 
