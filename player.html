@@ -53,7 +53,11 @@ function readHash() {
   return o;
 }
 
+/* debug: tools/MediaPlayer/media_console.py reads these from inside Sansar */
+window.XMdbg = { events: [] };
+function dbg(k, v) { window.XMdbg[k] = v; window.XMdbg.events.push(Math.round(performance.now()) + ' ' + k + '=' + v); if (window.XMdbg.events.length > 40) window.XMdbg.events.shift(); console.log('XM ' + k + '=' + v); }
 function msg(s, ms) {
+  dbg('msg', s);
   msgEl.textContent = s; msgEl.style.display = 'block';
   clearTimeout(msg.t); msg.t = setTimeout(function () { msgEl.style.display = 'none'; }, ms || 4000);
 }
@@ -121,6 +125,7 @@ function playYT(u) {
       playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, start: Math.floor(nowPos()) },
       events: {
         onReady: function (e) {
+          dbg('ytready', id);
           e.target.setVolume(vol());
           var len = e.target.getDuration(), t = nowPos(len);
           if (t < 0) { showCard('Finished', true); e.target.stopVideo(); return; }
@@ -131,11 +136,13 @@ function playYT(u) {
           setTimeout(function () { if (P.pause !== '1' && e.target.getPlayerState && e.target.getPlayerState() === -1) e.target.playVideo(); }, 15000);
         },
         onStateChange: function (e) {
+          dbg('ytstate', e.data);
           if (e.data === YT.PlayerState.PLAYING && vol() > 0) { if (e.target.isMuted()) e.target.unMute(); e.target.setVolume(vol()); }
           if (e.data === YT.PlayerState.ENDED && P.loop === '1') { e.target.seekTo(0, true); e.target.playVideo(); }
         },
         onError: function (e) {
           var c = e.data;
+          dbg('yterror', c);
           if (c === 5 && tries < 3) { tries++; msg('YouTube player error 5 - restarting (' + tries + '/3)', 4000); setTimeout(build, 1500); return; }
           msg('YouTube error ' + c + (c === 101 || c === 150 || c === 153 ? ' - this video cannot play outside YouTube' : c === 2 ? ' - bad video id' :
               c === 5 ? ' - the player keeps failing in this browser' : ''), 20000);
