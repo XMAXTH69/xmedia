@@ -35,11 +35,11 @@
 <header>
   <h1>XMEDIA</h1>
   <p>Watch videos, streams and radio together in your Sansar world</p>
-  <span class="ver">Version 1.0 · December 2026 · by xmaxth69</span>
+  <span class="ver">Version 1.1 · December 2026 · by xmaxth69</span>
 </header>
 <nav>
   <a href="#features">Features</a><a href="#setup">Setup</a><a href="#commands">Commands</a><a href="#settings">Settings</a>
-  <a href="#sync">Sync</a><a href="#events">Events</a><a href="#faq">Questions</a><a href="#changes">Changes</a>
+  <a href="#screens">Screens + channels</a><a href="#sync">Sync</a><a href="#events">Events</a><a href="#faq">Questions</a><a href="#changes">Changes</a>
 </nav>
 <main>
 
@@ -48,7 +48,8 @@
   <div class="grid">
     <div class="tile"><b>Plays almost anything</b><br>YouTube, Twitch (live and videos), Vimeo, SoundCloud, video files (.mp4 .webm), music files (.mp3 .ogg) and live streams (.m3u8).</div>
     <div class="tile"><b>Everyone in sync</b><br>People who arrive late see the video at the same moment as everyone else, not from the start.</div>
-    <div class="tile"><b>Channels</b><br>Up to 9 channels. People switch with one command and each channel plays its own thing.</div>
+    <div class="tile"><b>Up to 4 screens</b><br>One XMedia drives Media 1-4: a different video, stream or radio on each screen, from the start or live by command.</div>
+    <div class="tile"><b>Personal channels</b><br>Up to 9 channels per screen. Each person picks which channel a screen shows them, without changing it for anyone else.</div>
     <div class="tile"><b>Moderators + lock</b><br>Lock a channel so only you and your moderators can change what plays.</div>
     <div class="tile"><b>Your own volume</b><br>Every visitor sets their own volume without changing it for anyone else.</div>
     <div class="tile"><b>Radio mode</b><br>Sound only, with a calm animated card on the screen.</div>
@@ -61,8 +62,8 @@
   <h2>Setup in 5 steps</h2>
   <ol>
     <li>Drag the <b>XMedia</b> script onto any object in your scene (an invisible box is fine).</li>
-    <li>Open <b>Scene Settings &gt; Media</b> and point the main media at your screen. Using a second screen? Set that screen material's <b>Media Channel</b> to a number (2-4) and type the same number into the script setting <b>Media channel</b>.</li>
-    <li><b>Sound:</b> select the screen, add an <b>Audio Emitter</b>, set its source to <b>Stream</b> and its channel to the same media channel as the screen. Shape <b>Sphere</b>, about 30 m. Without this emitter the picture plays but there is no sound.</li>
+    <li><b>Screen 1</b> is Media 1, the scene's main media: point Scene Settings &gt; Media at your screen, or give the screen's material <b>Media Channel 1</b>. More screens: set <b>Screens</b> to 2-4 and give those screens Media Channel 2, 3 and 4.</li>
+    <li><b>Sound:</b> select each screen, add an <b>Audio Emitter</b>, set its source to <b>Stream</b> and its channel to the screen's media channel (screen 1 = "Media", screen 2 = "Media 2" ...). Shape <b>Sphere</b>, about 30 m. Without this emitter the picture plays but there is no sound.</li>
     <li>Type the Sansar usernames of your helpers into <b>Moderators</b>, separated by commas. You, the world owner, are always a moderator.</li>
     <li>Save, build and enter your world. Type <span class="cmd">/xm https://...</span> in chat. Done.</li>
   </ol>
@@ -71,26 +72,34 @@
 
 <section id="commands">
   <h2>Chat commands</h2>
-  <p class="note">Lines that start with / are only seen by XMedia, not by other people.</p>
+  <p class="note">Lines that start with / are only seen by XMedia, not by other people. Put a screen number after /xm to aim at another screen: no number = screen 1.</p>
   <h3>Everyone</h3>
   <table>
     <tr><th>Type</th><th>What happens</th></tr>
-    <tr><td><span class="cmd">/xm &lt;link&gt;</span></td><td>Plays the link for everyone on your channel.</td></tr>
+    <tr><td><span class="cmd">/xm &lt;link&gt;</span></td><td>Plays the link on screen 1 for everyone watching it.</td></tr>
+    <tr><td><span class="cmd">/xm 2 &lt;link&gt;</span></td><td>Plays the link on screen 2 (same for 3 and 4).</td></tr>
     <tr><td><span class="cmd">/xm radio &lt;link&gt;</span></td><td>Sound only, the screen shows a radio card.</td></tr>
-    <tr><td><span class="cmd">/xm stop</span></td><td>Stops your channel.</td></tr>
+    <tr><td><span class="cmd">/xm stop</span> · <span class="cmd">/xm 3 stop</span></td><td>Stops screen 1 / screen 3.</td></tr>
     <tr><td><span class="cmd">/xm pause</span> · <span class="cmd">/xm play</span></td><td>Pauses / continues where it stopped.</td></tr>
-    <tr><td><span class="cmd">/xm seek 1:30</span></td><td>Jumps to 1 minute 30 (also <span class="cmd">/xm seek 90</span> or <span class="cmd">/xm seek 1:02:03</span>).</td></tr>
+    <tr><td><span class="cmd">/xm seek 1:30</span></td><td>Jumps to 1 minute 30 (also <span class="cmd">/xm seek 90</span> or <span class="cmd">/xm 2 seek 1:02:03</span>).</td></tr>
     <tr><td><span class="cmd">/xm loop</span></td><td>Repeat on / off.</td></tr>
-    <tr><td><span class="cmd">/xm vol 50</span></td><td>Your own volume, 0-100. Only you hear the change.</td></tr>
-    <tr><td><span class="cmd">/xm ch 2</span></td><td>Switch to channel 2.</td></tr>
-    <tr><td><span class="cmd">/xm off</span> · <span class="cmd">/xm on</span></td><td>Turn the screen off / on just for you.</td></tr>
+    <tr><td><span class="cmd">/xm ch 2</span> · <span class="cmd">/xm 3 ch 2</span></td><td>Only you: screen 1 / screen 3 shows you channel 2.</td></tr>
+    <tr><td><span class="cmd">/xm vol 50</span></td><td>Only you: your volume, 0-100 (videos and music files; YouTube plays at the emitter's loudness).</td></tr>
+    <tr><td><span class="cmd">/xm off</span> · <span class="cmd">/xm on</span></td><td>Only you: all screens off / on.</td></tr>
     <tr><td><span class="cmd">/xm help</span></td><td>Shows all commands in chat.</td></tr>
   </table>
   <h3>Moderators</h3>
   <table>
     <tr><th>Type</th><th>What happens</th></tr>
-    <tr><td><span class="cmd">/xm lock</span></td><td>Locks your channel (only moderators can change it). Type it again to unlock.</td></tr>
+    <tr><td><span class="cmd">/xm lock</span> · <span class="cmd">/xm 2 lock</span></td><td>Locks screen 1 / screen 2 on the channel you are watching (only moderators can change it). Type it again to unlock.</td></tr>
   </table>
+</section>
+
+<section id="screens">
+  <h2>Screens and channels - what is the difference?</h2>
+  <p><b>Screens</b> are places in your world. Screen 1 is Media 1, screen 2 is Media 2, up to 4. Each screen can show something different at the same time, for example a music video on the stage (screen 1), a sports stream in the bar (screen 2) and a radio in the lounge (screen 3).</p>
+  <p><b>Channels</b> are choices on one screen. With <b>Channels per screen</b> = 3, screen 1 has 3 programmes running at once. Everyone starts on channel 1; <span class="cmd">/xm ch 2</span> switches what screen 1 shows <i>you</i>, nobody else. Good for a cinema with several films, or a lounge where each guest picks their own music.</p>
+  <p class="note">Start links play on channel 1 of each screen. Leave Channels per screen at 1 if everyone should always see the same.</p>
 </section>
 
 <section id="settings">
@@ -99,15 +108,15 @@
   <table>
     <tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
     <tr><td>Player page</td><td>The web page that plays the media. Leave it unless you host your own copy.</td><td>XMedia player</td></tr>
-    <tr><td>Media channel</td><td>1 = Media (the scene's main media). 2-4 = Media 2-4, a screen with that Media Channel number. The Audio Emitter uses the same channel.</td><td>1</td></tr>
-    <tr><td>Start link</td><td>Plays on channel 1 when the world starts, e.g. a radio stream. Empty = waits for /xm.</td><td>empty</td></tr>
-    <tr><td>Start link loops</td><td>The start link repeats when it ends.</td><td>on</td></tr>
+    <tr><td>Screens</td><td>How many screens XMedia drives (1-4 = Media 1-4).</td><td>1</td></tr>
+    <tr><td>Channels per screen</td><td>Personal channels on each screen (1-9). 1 = everyone always sees the same.</td><td>1</td></tr>
+    <tr><td>Start link - screen 1-4</td><td>Plays on that screen (channel 1) when the world starts, e.g. a radio stream. Empty = waits for /xm.</td><td>empty</td></tr>
+    <tr><td>Start link loops - screen 1-4</td><td>That start link repeats when it ends.</td><td>on</td></tr>
     <tr><td>Moderators</td><td>Usernames separated by commas.</td><td>empty</td></tr>
     <tr><td>Locked at start</td><td>Only moderators can play until someone unlocks.</td><td>off</td></tr>
-    <tr><td>Channels</td><td>How many channels (1-9). 1 = everyone always sees the same.</td><td>3</td></tr>
     <tr><td>Default volume</td><td>Starting volume for new visitors (0-100).</td><td>80</td></tr>
     <tr><td>Page width / height px</td><td>Size of the player page. 1920 x 1080 fits a 16:9 screen.</td><td>1920 x 1080</td></tr>
-    <tr><td>Join delay s</td><td>Seconds after someone arrives before their screen is sent.</td><td>3</td></tr>
+    <tr><td>Join delay s</td><td>Seconds after someone arrives before their screens are sent.</td><td>3</td></tr>
     <tr><td>Starts on</td><td>Off = starts on standby and waits for the turn-on event.</td><td>on</td></tr>
     <tr><td>Event names (4)</td><td>Names of the events that turn XMedia on / standby (see Events).</td><td>xm_on, xm_off, xm_on_me, xm_off_me</td></tr>
     <tr><td>Show setup help</td><td>Sends the setup steps to the world owner on arrival.</td><td>on</td></tr>
@@ -148,12 +157,13 @@
   <h3>Will there be ads?</h3>
   <p>YouTube and Twitch can show their own ads inside their player; XMedia cannot remove them. Video files, music files and radio streams play with no ads.</p>
   <h3>Can different screens show different things?</h3>
-  <p>Yes: put one XMedia script per screen, each with its own <b>Media channel</b> and its own channel numbers.</p>
+  <p>Yes: set <b>Screens</b> to 2-4. Use <span class="cmd">/xm 2 &lt;link&gt;</span> for screen 2, or set a start link per screen.</p>
 </section>
 
 <section id="changes">
   <h2>Changes</h2>
-  <ul><li><b>1.0</b> (December 2026) - first release: all sources above, channels, lock + moderators, late-arrival sync, pause / seek / loop, personal volume, radio mode, on / standby events.</li></ul>
+  <ul><li><b>1.1</b> (December 2026) - up to 4 screens (Media 1-4) with a start link each, /xm 2 &lt;link&gt;, personal channels per screen, YouTube through its official embed page, always the newest player page.</li>
+      <li><b>1.0</b> (December 2026) - first release: all sources above, channels, lock + moderators, late-arrival sync, pause / seek / loop, personal volume, radio mode, on / standby events.</li></ul>
 </section>
 
 </main>
